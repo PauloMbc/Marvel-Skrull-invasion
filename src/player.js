@@ -26,8 +26,145 @@ function makeNightcrawler(g){
   const tail=add(g,new THREE.TubeGeometry(curve,24,.065,8,false),blue,0,0,0);const tip=add(g,new THREE.ConeGeometry(.19,.4,3),blueLight,-1.22,.88,-.72,0,0,-.6);
   g.userData.tail=tail;g.userData.tip=tip;
 }
+
+function makeMark42(g,skrull=false){
+  // Mark XLII: gold is the dominant alloy, with deep red armor panels and silver mechanics.
+  const gold=MAT(skrull?0x78965a:0xd9b45c,.88,.2),goldHi=MAT(skrull?0xa4c779:0xf0d184,.86,.17),red=MAT(skrull?0x426e43:0x8f2028,.82,.23),redHi=MAT(skrull?0x659b55:0xb72c32,.8,.2),steel=MAT(0x697783,.82,.3),joint=MAT(0x171d26,.48,.48),light=MAT(skrull?0xa5ff67:0x9cefff,.2,.15,skrull?0x69e92e:0x49dfff);
+  const plate=(x,y,z,sx,sy,sz,mat=gold,rz=0)=>{const o=add(g,new THREE.SphereGeometry(1,20,14),mat,x,y,z);o.scale.set(sx,sy,sz);o.rotation.z=rz;return o};
+  // Inner exoskeleton remains visible at joints and waist.
+  const core=add(g,new THREE.CapsuleGeometry(.39,.78,7,14),joint,0,1.27,0);core.scale.set(1.08,1,.78);
+  plate(0,1.55,.015,.49,.48,.37,gold);
+  plate(0,1.72,.23,.43,.27,.22,goldHi);
+  plate(0,1.38,.285,.43,.25,.15,red);
+  plate(0,1.12,.19,.34,.16,.27,goldHi);
+  for(let y of [1.18,1.3,1.42])box(g,steel,0,y,.34,.46,.022,.025);
+  // Layered pectoral plates and collar.
+  for(const s of [-1,1]){
+    const pec=plate(s*.225,1.58,.285,.24,.23,.12,s===1?goldHi:gold,-s*.08);
+    plate(s*.34,1.78,.02,.23,.2,.28,red,s*.18);
+    plate(s*.52,1.68,0,.29,.23,.3,redHi,s*.2);
+    limb(g,gold,s*.59,1.39,0,.17,.4,-s*.12);
+    plate(s*.64,1.14,.025,.19,.23,.19,goldHi,-s*.08);
+    limb(g,red,s*.67,.94,.01,.18,.34,-s*.08);
+    plate(s*.67,.78,.05,.2,.15,.2,gold);
+    ell(g,light,s*.67,.78,.225,.095,.095,.035);
+    // Exposed piston at the elbow.
+    add(g,new THREE.CylinderGeometry(.055,.055,.19,10),steel,s*.66,1.02,-.13,0,0,Math.PI/2);
+    // Upper legs, red thigh insets, articulated knees and shin shells.
+    limb(g,joint,s*.22,.63,0,.19,.42,s*.025);
+    plate(s*.22,.59,.16,.205,.29,.12,goldHi,s*.025);
+    plate(s*.22,.42,.235,.15,.11,.045,red);
+    ell(g,steel,s*.22,.32,.025,.17,.13,.17);
+    limb(g,gold,s*.22,.2,.01,.17,.28);
+    plate(s*.22,.19,.15,.19,.24,.12,goldHi);
+    box(g,red,s*.22,.075,.18,.33,.12,.3);
+    box(g,joint,s*.22,.018,.1,.23,.035,.24);
+    // Small rivets and side vents.
+    for(let k=0;k<3;k++)box(g,steel,s*.4,1.45+k*.09,.29,.025,.045,.018);
+  }
+  // Helmet: gold face mask, red crown/temples, narrow luminous eyes.
+  plate(0,2.13,0,.34,.39,.31,gold);
+  plate(0,2.39,-.025,.355,.18,.31,red);
+  plate(0,2.12,.245,.275,.29,.105,goldHi);
+  box(g,red,0,1.94,.27,.19,.075,.1);
+  for(const s of [-1,1]){
+    const eye=box(g,light,s*.12,2.18,.342,.105,.027,.018);eye.rotation.z=s*.16;
+    plate(s*.27,2.12,.13,.085,.2,.17,red,s*.2);
+    box(g,steel,s*.29,2.03,.23,.035,.08,.025);
+  }
+  // Distinct jaw vent and central forehead ridge.
+  box(g,steel,0,2.02,.35,.105,.025,.018);
+  box(g,goldHi,0,2.31,.337,.045,.12,.025);
+  // Circular reactor surrounded by a machined concentric bezel.
+  add(g,new THREE.TorusGeometry(.16,.027,10,32),steel,0,1.55,.402);
+  add(g,new THREE.TorusGeometry(.12,.016,8,32),goldHi,0,1.55,.425);
+  ell(g,light,0,1.55,.43,.095,.095,.035);
+  // Forearm repulsors, back thrusters and boot vents.
+  for(const s of [-1,1]){
+    add(g,new THREE.TorusGeometry(.105,.018,8,20),steel,s*.67,.78,.23,0,0,0);
+    ell(g,light,s*.22,.12,.2,.075,.035,.035);
+    for(let k=0;k<3;k++)box(g,steel,s*.22,.24+k*.045,-.17,.12,.018,.025);
+  }
+  add(g,new THREE.CylinderGeometry(.2,.23,.15,16),steel,0,1.91,0);
+}
+function makeBetaRayBill(g,skrull=false){
+  // Korbinite physiology: long equine muzzle, cheek plates, pointed ears and a swept golden crest.
+  const hide=MAT(skrull?0x719b55:0x9b806d,.22,.5),muzzle=MAT(skrull?0x8eb96b:0xb49a83,.18,.48),nostril=MAT(0x302b2b,.1,.72),eye=MAT(skrull?0xbaff67:0xff3d32,.22,.18,skrull?0x5cff22:0xd51b16),crest=MAT(skrull?0xa4bd68:0xd7b44e,.72,.27),navy=MAT(skrull?0x456b43:0x202a3b,.48,.4),blue=MAT(skrull?0x678e4d:0x34465e,.55,.34),silver=MAT(skrull?0x91ad68:0xb8c2cb,.82,.25),dark=MAT(0x111821,.35,.55),red=MAT(skrull?0x557e49:0x982c39,.18,.64),leather=MAT(0x4a302b,.1,.78);
+  const plate=(x,y,z,sx,sy,sz,mat=navy,rz=0)=>{const o=ell(g,mat,x,y,z,sx,sy,sz);o.rotation.z=rz;return o};
+  // Broad, powerful frame; armor is layered over a dark flexible under-suit.
+  const torso=add(g,new THREE.CapsuleGeometry(.49,.9,8,16),navy,0,1.25,0);torso.scale.set(1.14,1,.82);
+  plate(0,1.48,.22,.49,.48,.25,blue);
+  plate(0,1.15,.23,.38,.22,.2,navy);
+  box(g,silver,0,1.74,.22,.52,.075,.09);
+  // Weathered chest harness and asymmetric battle plates.
+  for(const s of [-1,1]){
+    const pauldron=plate(s*.55,1.66,0,.31,.25,.32,s===-1?silver:blue,s*.16);
+    plate(s*.38,1.45,.35,.2,.3,.08,navy,-s*.12);
+    limb(g,navy,s*.61,1.36,0,.19,.42,-s*.12);
+    plate(s*.66,1.08,.03,.2,.22,.19,silver);
+    limb(g,blue,s*.67,.91,.01,.18,.32,-s*.1);
+    // Broad gauntlets and fingered gloves.
+    plate(s*.68,.75,.08,.22,.16,.2,silver);
+    for(let k=0;k<3;k++)limb(g,dark,s*(.57+k*.09),.61,.11,.045,.16,-s*.08);
+    // Massive armored thighs, knee plates, greaves and boots.
+    limb(g,dark,s*.23,.63,0,.22,.42,s*.02);
+    plate(s*.23,.59,.13,.24,.29,.17,blue,s*.04);
+    ell(g,silver,s*.23,.34,.15,.2,.16,.11);
+    limb(g,navy,s*.23,.19,.01,.18,.27);
+    plate(s*.23,.19,.13,.2,.23,.15,silver);
+    box(g,dark,s*.23,.07,.14,.39,.14,.49);
+    box(g,silver,s*.23,.13,.34,.27,.045,.025);
+    // Rivets on armor edges.
+    for(let k=0;k<3;k++)ell(g,crest,s*(.38+k*.07),1.57-k*.08,.36,.025,.025,.018);
+  }
+  // Neck and unmistakable horse skull silhouette.
+  add(g,new THREE.CylinderGeometry(.2,.23,.25,12),hide,0,1.91,0);
+  plate(0,2.16,.01,.36,.37,.31,hide);
+  // Long tapered muzzle projects forward; lower jaw and bridge are separate forms.
+  plate(0,2.03,.28,.265,.19,.34,muzzle);
+  plate(0,1.94,.43,.235,.105,.25,hide);
+  plate(0,2.12,.49,.21,.11,.2,muzzle);
+  // Nostrils on the front-facing muzzle and sculpted mouth line.
+  for(const s of [-1,1]){
+    ell(g,nostril,s*.12,2.06,.64,.035,.045,.018);
+    const cheek=plate(s*.245,2.08,.16,.16,.22,.19,hide,-s*.25);
+    // Long pointed ears rising behind the temples.
+    const ear=add(g,new THREE.ConeGeometry(.105,.48,6),hide,s*.29,2.49,-.015,0,0,-s*.28);
+    plate(s*.16,2.25,.255,.12,.055,.04,crest,-s*.12);
+    // Glowing red eyes set deep under a heavy brow.
+    const socket=plate(s*.17,2.23,.275,.115,.075,.045,dark,-s*.12);
+    const eyeOrb=ell(g,eye,s*.17,2.23,.315,.067,.035,.025);
+    box(g,crest,s*.17,2.31,.29,.2,.035,.035);
+  }
+  // Crown-like swept crest: layered gold fins rather than a human hairstyle.
+  plate(0,2.46,-.06,.29,.16,.27,crest);
+  for(let i=0;i<5;i++){
+    const x=(i-2)*.105;
+    const fin=add(g,new THREE.ConeGeometry(.075,.48+(2-Math.abs(i-2))*.035,5),crest,x,2.62,-.12,0,0,(2-i)*.12);
+    fin.rotation.x=-.28;
+  }
+  // Distinctive red cape attached at both shoulders, with folded ridges.
+  const capeShape=new THREE.Shape();capeShape.moveTo(-.42,0);capeShape.quadraticCurveTo(-.58,-.45,-.5,-1.12);capeShape.quadraticCurveTo(0,-1.28,.5,-1.12);capeShape.quadraticCurveTo(.58,-.45,.42,0);capeShape.closePath();
+  const cape=new THREE.Mesh(new THREE.ShapeGeometry(capeShape,12),red);cape.position.set(0,1.79,-.34);cape.rotation.x=.08;cape.material.side=THREE.DoubleSide;cape.castShadow=true;g.add(cape);
+  for(let s of [-1,1])add(g,new THREE.CylinderGeometry(.045,.025,.15,8),crest,s*.42,1.72,-.22,Math.PI/2,0,0);
+  // Stormbreaker: heavy dwarven haft, crescent axe blade and hammer poll.
+  const weapon=new THREE.Group();weapon.position.set(.88,1.0,.12);weapon.rotation.z=-.22;g.add(weapon);
+  const haft=add(weapon,new THREE.CylinderGeometry(.045,.06,1.08,12),leather,0,0,0);
+  for(let y=-.42;y<=.42;y+=.14)add(weapon,new THREE.TorusGeometry(.055,.012,6,12),crest,0,y,.0,Math.PI/2);
+  // Axe blade on the upper end; faceted crescent silhouette.
+  const bladeShape=new THREE.Shape();bladeShape.moveTo(.02,.38);bladeShape.quadraticCurveTo(.55,.55,.53,.12);bladeShape.quadraticCurveTo(.48,-.18,.12,-.31);bladeShape.lineTo(.02,-.2);bladeShape.closePath();
+  const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape,{depth:.09,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.025}),silver);blade.position.set(.015,.43,-.045);blade.castShadow=true;weapon.add(blade);
+  const poll=add(weapon,new THREE.BoxGeometry(.24,.36,.23),silver,-.12,.37,0,0,0,-.08);
+  add(weapon,new THREE.TorusGeometry(.11,.025,8,20),crest,0,.34,.09,Math.PI/2);
+  ell(weapon,eye,0,.34,.115,.055,.055,.025);
+  g.userData.stormbreaker=weapon;
+}
+
 function makeHero(g,d){
-  const skrull=d.skin==='skrull', body=MAT(skrull?0x557c48:d.color,.16,.48), accent=MAT(skrull?0x9b4bb2:d.accent,.28,.42), dark=MAT(skrull?0x263a2c:0x151b29,.12,.72), skin=MAT(skrull?0x79a95c:(['Hulk','Coisa','Venom','Motoqueiro Fantasma'].includes(d.name)?d.color:0xd6b49a)), metal=MAT(skrull?0x6d8056:0xb9c6d1,.72,.3), glow=MAT(skrull?0x8bdf56:0x75dcff,.15,.22,skrull?0x4b9d24:0x248acb);
+  const skrull=d.skin==='skrull';
+  if(d.name==='Homem de Ferro'){makeMark42(g,skrull);return;}
+  if(d.name==='Bill Raio Beta'){makeBetaRayBill(g,skrull);return;}
+  const body=MAT(skrull?0x557c48:d.color,.16,.48), accent=MAT(skrull?0x9b4bb2:d.accent,.28,.42), dark=MAT(skrull?0x263a2c:0x151b29,.12,.72), skin=MAT(skrull?0x79a95c:(['Hulk','Coisa','Venom','Motoqueiro Fantasma'].includes(d.name)?d.color:0xd6b49a)), metal=MAT(skrull?0x6d8056:0xb9c6d1,.72,.3), glow=MAT(skrull?0x8bdf56:0x75dcff,.15,.22,skrull?0x4b9d24:0x248acb);
   const n=d.name;
   // Distinct body proportions and silhouettes.
   const broad=['Hulk','Coisa','Venom','Super-Skrull','Doutor Destino','Thor'].includes(n);
