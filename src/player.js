@@ -259,7 +259,7 @@ function makeHero(g,d){
   if(n==='Thanos'){
     const chin=ell(g,accent,0,2.02,.31,.2,.25,.09);
     for(let y=1.9;y<2.2;y+=.09)box(g,metal,0,y,.4,.12,.025,.02);
-    for(let s of [-1,1]){plateDummy(g,metal,s*.32,2.12,.04,.12,.3,.14);box(g,accent,s*.34,1.68,.27,.25,.3,.12)}
+    for(let s of [-1,1]){ell(g,metal,s*.32,2.12,.04,.12,.3,.14);box(g,accent,s*.34,1.68,.27,.25,.3,.12)}
     ell(g,glow,-.68,1.04,.12,.22,.25,.2);
   }
   if(n==='Cavaleiro da Lua'){
