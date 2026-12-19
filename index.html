@@ -37,26 +37,41 @@
       </div>
     </section>
 
-    <section id="menu" class="screen">
-      <div class="menu-backdrop"></div>
-      <div class="menu-content">
-        <div class="eyebrow">UM UNIVERSO. UMA ÚLTIMA DEFESA.</div>
-        <h1>MARVEL<br><em>SKRULL</em><br>INVASION</h1>
-        <p class="lead">Heróis foram substituídos. Descubra quem é verdadeiro e retome a Terra.</p>
-        <div class="menu-controls">
-          <label for="character-select">ESCOLHA SEU HERÓI</label>
-          <select id="character-select"></select>
-          <div class="mode-grid">
-            <button class="mode-button selected" data-mode="campaign"><b>01</b><span>CAMPANHA<small>6 capítulos · 30 missões</small></span></button>
-            <button class="mode-button" data-mode="arcade"><b>02</b><span>ARCADE<small>10 ondas de combate</small></span></button>
-            <button class="mode-button" data-mode="training"><b>03</b><span>TREINO<small>Pratique seus combos</small></span></button>
-            <button class="mode-button" data-mode="versus"><b>04</b><span>VERSUS LOCAL<small>Dois jogadores</small></span></button>
-          </div>
-          <button id="start-btn" class="primary-button">INICIAR MISSÃO <span>→</span></button>
-          <p class="menu-foot">TECLADO + GAMEPAD · 3D NO NAVEGADOR · PROJETO DE FÃ</p>
+    <section id="menu" class="screen selection-screen">
+      <div class="comic-backdrop"></div>
+      <div class="selection-shell">
+        <header class="selection-heading">
+          <div><div class="eyebrow">ARQUIVO DE PERSONAGENS · TERRA-616</div><h1>ESCOLHA SEU <em>CAMPEÃO</em></h1><p>Monte sua resistência. Cada herói tem uma história — e um poder capaz de mudar a guerra.</p></div>
+          <div class="roster-count"><strong id="roster-count">30</strong><span>PERSONAGENS<br>DISPONÍVEIS</span></div>
+        </header>
+        <div class="selection-layout">
+          <section class="roster-panel">
+            <div class="roster-toolbar"><span>SELECIONE UM PERSONAGEM</span><div class="roster-filter"><button class="filter-chip active" data-filter="Todos">TODOS</button><button class="filter-chip" data-filter="Vingadores">VINGADORES</button><button class="filter-chip" data-filter="X-Men">X-MEN</button><button class="filter-chip" data-filter="Vilões">VILÕES</button></div></div>
+            <div id="character-grid" class="character-grid" aria-label="Lista de personagens"></div>
+            <select id="character-select" class="native-select" aria-label="Escolha seu herói"></select>
+            <div class="roster-hint"><span class="keycap">↑</span><span class="keycap">↓</span> EXPLORE O ELENCO <i></i> CLIQUE PARA INSPECIONAR
+            </div>
+          </section>
+          <section class="hero-showcase" aria-live="polite">
+            <div class="comic-stamp">MARVEL<br><b>HERO FILE</b></div>
+            <div class="showcase-kicker"><span class="live-dot"></span><span id="hero-team">VINGADORES</span><span class="issue-number">DOSSIÊ Nº 001</span></div>
+            <div class="hero-art-frame"><div class="hero-burst"></div><div class="hero-ground"></div><div class="hero-shadow"></div><div class="hero-art-caption">SELECIONADO</div></div>
+            <div class="hero-info">
+              <div class="hero-title-wrap"><div class="hero-overline" id="hero-codename">O INVENCÍVEL</div><h2 id="hero-name">HOMEM DE FERRO</h2></div>
+              <p id="hero-description">A tecnologia mais avançada da Terra na linha de frente contra a invasão.</p>
+              <div class="hero-stats"><div><span>RESISTÊNCIA</span><div class="stat-track"><i id="stat-health"></i></div></div><div><span>PODER</span><div class="stat-track"><i id="stat-power"></i></div></div></div>
+            </div>
+            <div class="showcase-bottom"><span id="hero-index">01 / 30</span><span>PROTOCOLO DE RECRUTAMENTO <b>ATIVO</b></span></div>
+          </section>
         </div>
+        <section class="mode-dock"><div class="mode-heading"><span>01 / MODO DE JOGO</span><small>DEFINA SUA PRÓXIMA BATALHA</small></div><div class="mode-grid">
+          <button class="mode-button selected" data-mode="campaign"><b>01</b><span>CAMPANHA<small>6 capítulos · 30 missões</small></span></button>
+          <button class="mode-button" data-mode="arcade"><b>02</b><span>ARCADE<small>10 ondas de combate</small></span></button>
+          <button class="mode-button" data-mode="training"><b>03</b><span>TREINO<small>Pratique seus combos</small></span></button>
+          <button class="mode-button" data-mode="versus"><b>04</b><span>VERSUS LOCAL<small>Dois jogadores</small></span></button>
+        </div><div class="launch-area"><button id="start-btn" class="primary-button">INICIAR MISSÃO <span>→</span></button><small>TECLADO + GAMEPAD · 3D NO NAVEGADOR · PROJETO DE FÃ</small></div></section>
       </div>
-      <div class="menu-side-note">EARTH-616 // CLASSIFIED</div>
+      <div class="selection-corner">EARTH-616 <b>///</b> CLASSIFIED</div>
     </section>
 
     <section id="pause-screen" class="screen small-screen hidden">
