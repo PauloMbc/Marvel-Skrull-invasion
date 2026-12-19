@@ -123,7 +123,7 @@ function special(p,t,enemies,shots,fx){
 }
 export function updatePlayer(p,dt,i,enemies,shots,fx){
   if(p.dead)return;
-  p.stun=Math.max(0,p.stun-dt);p.cool=Math.max(0,p.cool-dt);p.invuln=Math.max(0,p.invuln-dt);p.blocking=i.block;
+  p.stun=Math.max(0,p.stun-dt);p.cool=Math.max(0,p.cool-dt);p.invuln=Math.max(0,p.invuln-dt);p.blocking=i.block;p.y=Math.sin(performance.now()*.004+(p.player?0:1.7))*.025;
   if(p.stun>0){p.x+=p.knock*dt*2;return}
   const speed=i.dodge?9:5;p.x=clamp(p.x+i.moveX*speed*dt,-11,11);p.z=clamp(p.z+i.moveY*speed*dt,-3,3);p.group.position.set(p.x,p.y,p.z);
   if(Math.abs(i.moveX)+Math.abs(i.moveY)>.1)p.group.rotation.y=Math.atan2(i.moveX,i.moveY);
