@@ -42,8 +42,8 @@ Conecte o controle antes ou durante o jogo. O navegador pode exigir que um botã
 ## Conteúdo atual
 
 - Arena 3D renderizada em Three.js, cenário urbano low-poly e câmera dinâmica.
-- 24 personagens selecionáveis com cores, atributos e modelos procedurais.
-- Combate com ataques leves/pesados, projéteis, especiais, ultimate, defesa, esquiva e energia.
+- 24 personagens selecionáveis com cores, atributos e modelos procedurais; o Noturno agora tem modelo próprio com pele azul, olhos amarelos, cabelo preto volumoso, gola vermelha, luvas claras e cauda com ponta de seta.
+- Combate com ataques leves/pesados, projéteis, especiais, ultimate, defesa, esquiva e energia. O Especial 1 do Noturno executa um teleporte ofensivo para perto do alvo.
 - Inimigos com perseguição, ataque, atordoamento e variação de chefe.
 - Menu com campanha (30 etapas estruturadas em 6 capítulos), arcade, treino e entrada de versus.
 - HUD de vida/energia, feedback visual e efeitos sonoros sintetizados via Web Audio.
