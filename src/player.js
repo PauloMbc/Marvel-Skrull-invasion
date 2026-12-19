@@ -244,8 +244,8 @@ function special(p,t,enemies,shots,fx){
   const n=p.def.name, pow=p.def.power;
   const hit=(target,damage,stun=.45)=>{target.hp=Math.max(0,target.hp-damage*pow);target.stun=stun;if(!target.hp)target.dead=true};
   const close=enemies.filter(e=>!e.dead&&Math.abs(e.x-p.x)<(n==='Hulk'||n==='Coisa'?5:3.5));
-  if(n==='Homem de Ferro'||n==='Thor'||n==='Hawkeye'||n==='Doutor Estranho'||n==='Magneto'||n==='Loki'){
-    const damage=n==='Thor'?48:38;shots.push({x:p.x,z:p.z,vx:Math.sign(t.x-p.x)*17,damage:damage*pow,life:1.5,color:p.def.accent});sound('special');fx(p.x,p.z,'special');
+  if(n==='Homem de Ferro'||n==='Bill Raio Beta'||n==='Thor'||n==='Hawkeye'||n==='Doutor Estranho'||n==='Magneto'||n==='Loki'){
+    const damage=n==='Thor'||n==='Bill Raio Beta'?48:38;shots.push({x:p.x,z:p.z,vx:Math.sign(t.x-p.x)*17,damage:damage*pow,life:1.5,color:p.def.accent});sound('special');fx(p.x,p.z,'special');
   }else if(n==='Capitão América'||n==='Homem-Aranha'||n==='Wolverine'||n==='Viúva Negra'){
     hit(t,n==='Wolverine'?52:36,.8);p.invuln=.3;fx(t.x,t.z,'special');sound('special');
   }else if(n==='Hulk'||n==='Coisa'||n==='Venom'||n==='Super-Skrull'){
