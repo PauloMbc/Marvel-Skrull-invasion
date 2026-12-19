@@ -3,8 +3,15 @@ import { clamp } from './utils.js';
 import { strike } from './combat.js';
 import { sound } from './audio.js';
 
+// Three-level cel shading inspired by the bold comic-book rendering of MUA3.
+const toonRamp = new THREE.DataTexture(new Uint8Array([
+  38,38,38,255, 104,104,104,255, 178,178,178,255, 255,255,255,255
+]),4,1,THREE.RGBAFormat);
+toonRamp.needsUpdate=true;
+toonRamp.magFilter=THREE.NearestFilter;
+toonRamp.minFilter=THREE.NearestFilter;
 const MAT = (color, metalness=0.08, roughness=0.62, emissive=0) =>
-  new THREE.MeshStandardMaterial({color, metalness, roughness, emissive, emissiveIntensity:emissive?0.45:0});
+  new THREE.MeshToonMaterial({color, gradientMap:toonRamp, emissive, emissiveIntensity:emissive?0.55:0});
 function add(g,geo,mat,x,y,z,rx=0,ry=0,rz=0){
   const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;
 }
@@ -224,6 +231,43 @@ function makeHero(g,d){
   if(n==='Motoqueiro Fantasma'){for(let s of [-1,1])add(g,new THREE.ConeGeometry(.08,.5,6),glow,s*.22,1.8,-.1,0,0,s*.4)}
   if(n==='Doutor Estranho'){for(let s of [-1,1])add(g,new THREE.TorusGeometry(.17,.045,8,18),metal,s*.72,1.4,.03,Math.PI/2)}
   if(n==='Loki'){add(g,new THREE.ConeGeometry(.1,.6,5),metal,-.38,2.38,0,0,0,-.5);add(g,new THREE.ConeGeometry(.1,.6,5),metal,.38,2.38,0,0,0,.5)}
+  // New roster identities: signature silhouettes and readable comic-book accessories.
+  if(n==='Pantera Negra'){
+    ell(g,dark,0,2.1,.31,.3,.31,.09);
+    for(let s of [-1,1])add(g,new THREE.ConeGeometry(.09,.3,4),dark,s*.22,2.43,.02,0,0,-s*.28);
+    for(let k=0;k<7;k++){const a=-1.1+k*.36;ell(g,metal,Math.sin(a)*.25,1.72+Math.cos(a)*.16,.34,.035,.035,.025)}
+    box(g,metal,0,1.42,.43,.08,.22,.035);
+  }
+  if(n==='Capitã Marvel'){
+    ell(g,metal,0,2.08,.29,.31,.3,.08);
+    for(let s of [-1,1])box(g,glow,s*.13,2.13,.36,.12,.035,.025);
+    const star=new THREE.Mesh(new THREE.ConeGeometry(.13,.22,5),MAT(0xffd65c,.3,.3,0xffa800));star.position.set(0,1.49,.48);star.rotation.x=Math.PI/2;g.add(star);
+    for(let s of [-1,1])add(g,new THREE.ConeGeometry(.1,.38,6),glow,s*.58,1.55,-.12,0,0,s*.25);
+  }
+  if(n==='Deadpool'){
+    ell(g,accent,0,2.1,.3,.32,.32,.1);
+    for(let s of [-1,1]){ell(g,dark,s*.13,2.13,.385,.12,.16,.035);ell(g,MAT(0xffffff),s*.13,2.14,.414,.055,.035,.018)}
+    box(g,dark,0,1.44,.43,.2,.08,.025);
+    for(let s of [-1,1]){const sword=add(g,new THREE.BoxGeometry(.055,1.15,.06),metal,s*.37,1.9,-.28,0,0,s*.15);box(g,dark,s*.37,1.34,-.28,.2,.08,.09)}
+  }
+  if(n==='Feiticeira Escarlate'){
+    ell(g,accent,0,2.4,-.02,.39,.2,.31);
+    const crown=new THREE.Shape();crown.moveTo(-.32,0);crown.lineTo(-.25,.22);crown.lineTo(-.08,.08);crown.lineTo(0,.32);crown.lineTo(.1,.08);crown.lineTo(.28,.22);crown.lineTo(.33,0);crown.closePath();
+    const cm=new THREE.Mesh(new THREE.ExtrudeGeometry(crown,{depth:.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2}),metal);cm.position.set(0,2.3,.27);g.add(cm);
+    for(let s of [-1,1])ell(g,glow,s*.65,1.35,.12,.2,.27,.15);
+  }
+  if(n==='Thanos'){
+    const chin=ell(g,accent,0,2.02,.31,.2,.25,.09);
+    for(let y=1.9;y<2.2;y+=.09)box(g,metal,0,y,.4,.12,.025,.02);
+    for(let s of [-1,1]){plateDummy(g,metal,s*.32,2.12,.04,.12,.3,.14);box(g,accent,s*.34,1.68,.27,.25,.3,.12)}
+    ell(g,glow,-.68,1.04,.12,.22,.25,.2);
+  }
+  if(n==='Cavaleiro da Lua'){
+    ell(g,metal,0,2.1,.31,.3,.32,.09);
+    add(g,new THREE.ConeGeometry(.12,.42,5),metal,0,2.48,.02);
+    for(let s of [-1,1]){ell(g,glow,s*.13,2.15,.39,.065,.035,.02);add(g,new THREE.ConeGeometry(.11,.4,5),metal,s*.7,1.2,.1,0,0,s*.4)}
+    ell(g,metal,0,1.47,.42,.13,.16,.04);
+  }
   if(n==='Hawkeye'){add(g,new THREE.CylinderGeometry(.025,.025,1.5,8),metal,.82,1.4,0,0,0,-.3);add(g,new THREE.TorusGeometry(.22,.025,6,16),accent,.82,1.4,0,0,0,-.3)}
   if(n==='Jean Grey'){ell(g,accent,0,2.43,-.05,.38,.16,.32)}
   if(n==='Iceman'){for(let s of [-1,1])add(g,new THREE.ConeGeometry(.1,.4,5),glow,s*.5,1.6,.1)}
