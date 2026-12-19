@@ -18,7 +18,7 @@ function renderSelection(){
  const def=CHARACTERS[selectedIndex]||CHARACTERS[0];
  preview=fighter(scene,def,1.8,true);preview.group.position.set(1.8,0,1.5);preview.group.scale.setScalar(1.28);preview.group.rotation.y=.18;
  $('character-select').value=String(selectedIndex);
- $('hero-name').textContent=def.name.toUpperCase();$('hero-team').textContent=def.team.toUpperCase();
+ $('hero-name').textContent=def.name.toUpperCase();$('hero-team').textContent=def.team.toUpperCase();$('hero-showcase').style.setProperty('--hero-accent','#'+def.color.toString(16).padStart(6,'0'));
  const lore=heroLore[def.name]||['NA LINHA DE FRENTE',def.team+' · Um combatente essencial na resistência contra a invasão Skrull.'];
  $('hero-codename').textContent=lore[0];$('hero-description').textContent=lore[1];
  $('hero-index').textContent=String(selectedIndex+1).padStart(2,'0')+' / '+String(CHARACTERS.length).padStart(2,'0');
