@@ -140,3 +140,12 @@ export function updatePlayer(p,dt,i,enemies,shots,fx){
   if(i.ultimate&&p.energy>=100&&p.cool<=0){p.energy=0;p.cool=2;enemies.forEach(e=>{if(!e.dead){e.hp=Math.max(0,e.hp-150*p.def.power);e.stun=1.5;if(!e.hp)e.dead=true}});fx(p.x,p.z,'ultimate');sound('ultimate')}
   if(p.def.name==='Noturno'&&p.group.userData.tail){const time=performance.now()*.003;p.group.userData.tail.rotation.y=Math.sin(time)*.18;p.group.userData.tip.rotation.y=Math.sin(time)*.18}
 }
+
+export function toggleSkin(f){
+  if(!f||!f.group.parent)return;
+  const parent=f.group.parent,position=f.group.position.clone(),rotation=f.group.rotation.clone();
+  parent.remove(f.group);f.def.skin=f.def.skin==='skrull'?'classic':'skrull';
+  const next=new THREE.Group();
+  if(f.def.name==='Noturno'&&f.def.skin==='classic')makeNightcrawler(next);else makeHero(next,f.def);
+  next.position.copy(position);next.rotation.copy(rotation);parent.add(next);f.group=next;
+}
