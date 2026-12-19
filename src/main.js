@@ -28,7 +28,7 @@ function renderSelection(){
   if(activeFilter!=='Todos'&&c.team!==activeFilter)return;
   const card=document.createElement('button');card.type='button';card.className='character-card'+(i===selectedIndex?' selected':'');card.style.setProperty('--card-accent','#'+c.color.toString(16).padStart(6,'0'));
   card.setAttribute('aria-label','Selecionar '+c.name);card.setAttribute('aria-pressed',String(i===selectedIndex));
-  const emblem=document.createElement('span');emblem.className='card-emblem';emblem.textContent=c.name.split(/\\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  const emblem=document.createElement('span');emblem.className='card-emblem';emblem.textContent=c.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
   const name=document.createElement('span');name.className='card-name';name.textContent=c.name;
   const team=document.createElement('span');team.className='card-team';team.textContent=c.team;
   card.append(emblem,name,team);card.onclick=()=>{selectedIndex=i;renderSelection()};grid.append(card);
