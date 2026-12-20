@@ -412,6 +412,7 @@ export function updatePlayer(p,dt,i,enemies,shots,fx){
   const speed=(i.dodge?9:5)*(p.def.form==='hulkbuster'?.78:1);p.x=clamp(p.x+i.moveX*speed*dt,-11,11);p.z=clamp(p.z+i.moveY*speed*dt,-3,3);p.group.position.set(p.x,p.y,p.z);
   if(Math.abs(i.moveX)+Math.abs(i.moveY)>.1)p.group.rotation.y=Math.atan2(i.moveX,i.moveY);
   if(i.dodge)p.invuln=.3;
+  if(i.special2&&p.def.name==='Homem de Ferro'&&p.energy>=50&&p.cool<=0){p.energy-=50;p.cool=1.2;toggleHulkbuster(p);fx(p.x,p.z,'ultimate');sound('special')}
   const t=enemies.find(e=>!e.dead);if(!t)return;
   if(i.light&&p.cool<=0){p.cool=.28;p.combo=p.combo%3+1;strike(p,t,10*p.def.power);fx(t.x,t.z,'hit')}
   if(i.heavy&&p.cool<=0){p.cool=.55;strike(p,t,25*p.def.power,'heavy');fx(t.x,t.z,'heavy')}
@@ -420,10 +421,7 @@ export function updatePlayer(p,dt,i,enemies,shots,fx){
     if(p.def.name==='Noturno'){const oldX=p.x,oldZ=p.z,side=t.x>=p.x?-1:1;p.x=clamp(t.x+side*1.15,-11,11);p.z=clamp(t.z+.35,-3,3);p.group.position.set(p.x,p.y,p.z);p.invuln=.38;fx(oldX,oldZ,'special');fx(p.x,p.z,'special');strike(p,t,42*p.def.power,'special');sound('special')}
     else special(p,t,enemies,shots,fx);
   }
-  if(i.special2&&p.energy>=50&&p.cool<=0){
-    if(p.def.name==='Homem de Ferro'){p.energy-=50;p.cool=1.2;toggleHulkbuster(p);fx(p.x,p.z,'ultimate');sound('special');}
-    else{p.energy-=50;p.cool=1;special(p,t,enemies,shots,fx)}
-  }
+  if(i.special2&&p.def.name!=='Homem de Ferro'&&p.energy>=50&&p.cool<=0){p.energy-=50;p.cool=1;special(p,t,enemies,shots,fx)}
   if(i.ultimate&&p.energy>=100&&p.cool<=0){p.energy=0;p.cool=2;enemies.forEach(e=>{if(!e.dead){e.hp=Math.max(0,e.hp-150*p.def.power);e.stun=1.5;if(!e.hp)e.dead=true}});fx(p.x,p.z,'ultimate');sound('ultimate')}
   if(p.def.name==='Noturno'&&p.group.userData.tail){const time=performance.now()*.003;p.group.userData.tail.rotation.y=Math.sin(time)*.18;p.group.userData.tip.rotation.y=Math.sin(time)*.18}
 }
