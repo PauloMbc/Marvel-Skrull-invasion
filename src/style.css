@@ -73,13 +73,12 @@
 .hero-showcase{background:linear-gradient(145deg,color-mix(in srgb,var(--hero-accent,#8e65d8) 24%,rgba(20,15,34,.8)),rgba(12,17,32,.88) 65%),radial-gradient(ellipse at 60% 35%,var(--hero-accent,#8e65d8),transparent 65%);}
 .hero-burst{background:repeating-conic-gradient(from 4deg,color-mix(in srgb,var(--hero-accent,#8e65d8) 45%,transparent) 0 8deg,rgba(245,191,112,.07) 8deg 16deg);}
 
-/* Sketchfab model viewer in Iron Man's character dossier. */
-.hero-art-frame{pointer-events:auto}
-.sketchfab-viewer{position:absolute;z-index:2;inset:36px 0 0;width:100%;height:calc(100% - 36px);border:0;background:transparent;pointer-events:auto}
-.sketchfab-switch{position:absolute;z-index:5;top:43px;right:13px;padding:7px 10px;border:1px solid rgba(255,220,150,.65);background:rgba(9,13,25,.88);color:#ffe2a2;font:900 10px 'Barlow Condensed';letter-spacing:1.2px;cursor:pointer;pointer-events:auto;box-shadow:0 4px 14px #0008}
-.sketchfab-switch:hover{background:#78334b;color:#fff}
-@media(max-width:600px){.sketchfab-viewer{inset:34px 0 0;height:calc(100% - 34px)}.sketchfab-switch{top:39px;right:9px;padding:6px 8px;font-size:9px}}
 
-.sketchfab-credit{position:absolute;z-index:5;left:13px;bottom:12px;color:rgba(255,231,190,.82);font:700 9px 'Barlow Condensed';letter-spacing:1.5px;text-decoration:none;text-shadow:0 2px 5px #000;pointer-events:auto}
+/* Local GLB preview: the same model loader is used by the live fighter. */
+.hero-art-frame{pointer-events:auto}
+.model-form-switch{position:absolute;z-index:5;top:43px;right:13px;padding:7px 10px;border:1px solid rgba(255,220,150,.65);background:rgba(9,13,25,.9);color:#ffe2a2;font:900 10px 'Barlow Condensed';letter-spacing:1.2px;cursor:pointer;box-shadow:0 4px 14px #0008}
+.model-form-switch:hover{background:#78334b;color:#fff}
+.model-asset-status{position:absolute;z-index:5;left:13px;bottom:12px;max-width:70%;padding:5px 8px;background:rgba(8,12,24,.76);border:1px solid rgba(230,210,255,.35);color:#d9d1e8;font:700 9px 'Barlow Condensed';letter-spacing:.7px;text-shadow:0 2px 5px #000}
+.sketchfab-credit{position:absolute;z-index:5;right:13px;bottom:12px;color:rgba(255,231,190,.88);font:700 9px 'Barlow Condensed';letter-spacing:1px;text-decoration:none;text-shadow:0 2px 5px #000}
 .sketchfab-credit:hover{color:#fff;text-decoration:underline}
-@media(max-width:600px){.sketchfab-credit{left:9px;bottom:8px;font-size:8px}}
+@media(max-width:600px){.model-form-switch{top:39px;right:9px;padding:6px 8px;font-size:9px}.model-asset-status{left:9px;bottom:8px;max-width:68%;font-size:7px}.sketchfab-credit{right:9px;bottom:8px;font-size:7px}}
