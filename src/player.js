@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { clamp } from './utils.js';
 import { strike } from './combat.js';
 import { sound } from './audio.js';
@@ -10,6 +11,45 @@ const toonRamp = new THREE.DataTexture(new Uint8Array([
 toonRamp.needsUpdate=true;
 toonRamp.magFilter=THREE.NearestFilter;
 toonRamp.minFilter=THREE.NearestFilter;
+
+// Sketchfab GLB files are optional local assets. The built-in comic models remain
+// as a safe fallback until the user adds the authorized downloads in /assets/models.
+const sketchfabLoader = new GLTFLoader();
+function loadSketchfabAsset(root, def) {
+  if (def.name !== 'Homem de Ferro') return;
+  const file = def.form === 'hulkbuster' ? 'hulkbuster.glb' : 'iron-man.glb';
+  const url = new URL('../assets/models/' + file, import.meta.url).href;
+  const token = (root.userData.modelLoadToken || 0) + 1;
+  root.userData.modelLoadToken = token;
+  sketchfabLoader.load(url, gltf => {
+    if (root.userData.modelLoadToken !== token || !root.parent) return;
+    const model = gltf.scene;
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    if (!size.y || !Number.isFinite(size.y)) return;
+    const targetHeight = def.form === 'hulkbuster' ? 3.65 : 2.8;
+    const scale = targetHeight / size.y;
+    model.scale.setScalar(scale);
+    model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+    model.traverse(node => {
+      if (node.isMesh) {
+        node.castShadow = true;
+        node.receiveShadow = true;
+      }
+    });
+    root.clear();
+    root.add(model);
+    if (gltf.animations && gltf.animations.length) {
+      const mixer = new THREE.AnimationMixer(model);
+      const clip = gltf.animations.find(a => /idle|stand|wait/i.test(a.name)) || gltf.animations[0];
+      mixer.clipAction(clip).play();
+      root.userData.mixer = mixer;
+    }
+  }, undefined, () => {
+    // No local GLB yet: leave the procedural model visible.
+  });
+}
 const MAT = (color, metalness=0.08, roughness=0.62, emissive=0) =>
   new THREE.MeshToonMaterial({color, gradientMap:toonRamp, emissive, emissiveIntensity:emissive?0.55:0});
 function add(g,geo,mat,x,y,z,rx=0,ry=0,rz=0){
@@ -94,6 +134,64 @@ function makeMark42(g,skrull=false){
   }
   add(g,new THREE.CylinderGeometry(.2,.23,.15,16),steel,0,1.91,0);
 }
+
+function makeHulkbuster(g,skrull=false){
+  // Mark XLIV silhouette: oversized shoulders, reinforced limbs and heavy chest armor.
+  const red=MAT(skrull?0x557b43:0x8f2028,.82,.24),redHi=MAT(skrull?0x719b54:0xb52d34,.82,.2);
+  const gold=MAT(skrull?0x8da35b:0xd6ae58,.86,.2),goldHi=MAT(skrull?0xb2c77b:0xf0d184,.86,.17);
+  const steel=MAT(0x77838b,.82,.28),dark=MAT(0x171d25,.5,.48),glow=MAT(0x9cefff,.2,.14,0x49dfff);
+  const plate=(x,y,z,sx,sy,sz,mat=red,rz=0)=>{const o=ell(g,mat,x,y,z,sx,sy,sz);o.rotation.z=rz;return o};
+  const core=add(g,new THREE.CapsuleGeometry(.61,1.02,8,16),dark,0,1.25,0);core.scale.set(1.14,1,.9);
+  plate(0,1.5,.13,.66,.47,.46,red);
+  plate(0,1.72,.19,.59,.29,.36,redHi);
+  plate(0,1.26,.29,.49,.22,.2,gold);
+  plate(0,1.08,.2,.48,.17,.26,redHi);
+  // Heavy shoulder shells and hydraulic arms.
+  for(const s of [-1,1]){
+    plate(s*.72,1.78,0,.48,.38,.43,redHi,-s*.08);
+    plate(s*.78,1.82,.23,.36,.27,.25,red);
+    box(g,gold,s*.78,1.98,.18,.42,.07,.16,-s*.08);
+    limb(g,dark,s*.68,1.42,0,.245,.48,-s*.1);
+    plate(s*.7,1.29,.15,.29,.25,.23,red);
+    limb(g,red,s*.75,1.04,.02,.245,.4,-s*.08);
+    plate(s*.75,.82,.13,.29,.24,.25,gold);
+    plate(s*.75,.74,.25,.2,.17,.12,redHi);
+    // Oversized gauntlets / palms.
+    box(g,dark,s*.75,.58,.14,.39,.25,.32);
+    for(let k=0;k<4;k++)limb(g,gold,s*(.6+k*.1),.42,.22,.055,.17,-s*.05);
+    // Reinforced thighs, piston knees and broad boots.
+    limb(g,dark,s*.27,.65,0,.27,.44,s*.025);
+    plate(s*.27,.6,.16,.29,.3,.19,redHi,s*.03);
+    ell(g,steel,s*.27,.35,.17,.23,.18,.15);
+    limb(g,red,s*.27,.2,.015,.235,.3);
+    box(g,dark,s*.27,.07,.17,.46,.15,.52);
+    box(g,gold,s*.27,.14,.39,.31,.045,.035);
+    // Shoulder and forearm panel seams.
+    for(let k=0;k<3;k++)box(g,steel,s*.78,1.48+k*.08,.34,.025,.045,.018);
+  }
+  // Helmet enlarged and recessed between the shoulder towers.
+  plate(0,2.15,0,.37,.39,.34,red);
+  plate(0,2.12,.245,.29,.29,.16,goldHi);
+  plate(0,2.38,-.015,.38,.17,.32,redHi);
+  for(const s of [-1,1]){
+    box(g,dark,s*.145,2.18,.368,.12,.045,.025);
+    box(g,glow,s*.145,2.18,.39,.09,.022,.015);
+    plate(s*.29,2.12,.12,.09,.19,.15,red);
+  }
+  box(g,steel,0,2.0,.385,.13,.035,.02);
+  // Large reactor housing and bright core.
+  add(g,new THREE.TorusGeometry(.22,.04,10,32),steel,0,1.53,.43);
+  add(g,new THREE.TorusGeometry(.17,.022,8,32),goldHi,0,1.53,.46);
+  ell(g,glow,0,1.53,.475,.135,.135,.04);
+  // Backpack exhausts and shoulder-mounted mechanical details.
+  for(const s of [-1,1]){
+    add(g,new THREE.CylinderGeometry(.13,.16,.48,12),steel,s*.37,1.42,-.38,Math.PI/2);
+    add(g,new THREE.TorusGeometry(.13,.035,8,20),gold,s*.37,1.42,-.62,Math.PI/2);
+  }
+  box(g,red,0,1.86,-.34,.62,.32,.18);
+  for(let k=0;k<4;k++)box(g,steel,-.22+k*.145,1.86,-.445,.045,.2,.025);
+}
+
 function makeBetaRayBill(g,skrull=false){
   // Korbinite physiology: long equine muzzle, cheek plates, pointed ears and a swept golden crest.
   const hide=MAT(skrull?0x719b55:0x9b806d,.22,.5),muzzle=MAT(skrull?0x8eb96b:0xb49a83,.18,.48),nostril=MAT(0x302b2b,.1,.72),eye=MAT(skrull?0xbaff67:0xff3d32,.22,.18,skrull?0x5cff22:0xd51b16),crest=MAT(skrull?0xa4bd68:0xd7b44e,.72,.27),navy=MAT(skrull?0x456b43:0x202a3b,.48,.4),blue=MAT(skrull?0x678e4d:0x34465e,.55,.34),silver=MAT(skrull?0x91ad68:0xb8c2cb,.82,.25),dark=MAT(0x111821,.35,.55),red=MAT(skrull?0x557e49:0x982c39,.18,.64),leather=MAT(0x4a302b,.1,.78);
@@ -169,6 +267,7 @@ function makeBetaRayBill(g,skrull=false){
 
 function makeHero(g,d){
   const skrull=d.skin==='skrull';
+  if(d.name==='Homem de Ferro'&&d.form==='hulkbuster'){makeHulkbuster(g,skrull);return;}
   if(d.name==='Homem de Ferro'){makeMark42(g,skrull);return;}
   if(d.name==='Bill Raio Beta'){makeBetaRayBill(g,skrull);return;}
   const body=MAT(skrull?0x557c48:d.color,.16,.48), accent=MAT(skrull?0x9b4bb2:d.accent,.28,.42), dark=MAT(skrull?0x263a2c:0x151b29,.12,.72), skin=MAT(skrull?0x79a95c:(['Hulk','Coisa','Venom','Motoqueiro Fantasma'].includes(d.name)?d.color:0xd6b49a)), metal=MAT(skrull?0x6d8056:0xb9c6d1,.72,.3), glow=MAT(skrull?0x8bdf56:0x75dcff,.15,.22,skrull?0x4b9d24:0x248acb);
@@ -280,9 +379,11 @@ function makeHero(g,d){
   if(skrull){for(let s of [-1,1])ell(g,glow,s*.12,2.13,.32,.07,.035,.025)}
 }
 export function fighter(scene,d,x,player=true){
-  const g=new THREE.Group();if(d.name==='Noturno'&&!d.skin)makeNightcrawler(g);else makeHero(g,d);
-  g.position.x=x;scene.add(g);
-  return{group:g,def:d,x,z:0,y:0,hp:d.hp,maxHp:d.hp,energy:0,dead:false,stun:0,cool:0,invuln:0,blocking:false,knock:0,combo:0,player,abilityCooldown:0};
+  const def={...d};
+  if(def.name==='Homem de Ferro')def.form='mark42';
+  const g=new THREE.Group();if(def.name==='Noturno'&&!def.skin)makeNightcrawler(g);else makeHero(g,def);
+  g.position.x=x;scene.add(g);loadSketchfabAsset(g,def);
+  return{group:g,def,x,z:0,y:0,hp:def.hp,maxHp:def.hp,energy:0,dead:false,stun:0,cool:0,invuln:0,blocking:false,knock:0,combo:0,player,abilityCooldown:0,basePower:def.power};
 }
 function special(p,t,enemies,shots,fx){
   const n=p.def.name, pow=p.def.power;
@@ -306,7 +407,8 @@ export function updatePlayer(p,dt,i,enemies,shots,fx){
   if(p.dead)return;
   p.stun=Math.max(0,p.stun-dt);p.cool=Math.max(0,p.cool-dt);p.invuln=Math.max(0,p.invuln-dt);p.blocking=i.block;p.y=Math.sin(performance.now()*.004+(p.player?0:1.7))*.025;
   if(p.stun>0){p.x+=p.knock*dt*2;return}
-  const speed=i.dodge?9:5;p.x=clamp(p.x+i.moveX*speed*dt,-11,11);p.z=clamp(p.z+i.moveY*speed*dt,-3,3);p.group.position.set(p.x,p.y,p.z);
+  if(p.group.userData.mixer)p.group.userData.mixer.update(dt);
+  const speed=(i.dodge?9:5)*(p.def.form==='hulkbuster'?.78:1);p.x=clamp(p.x+i.moveX*speed*dt,-11,11);p.z=clamp(p.z+i.moveY*speed*dt,-3,3);p.group.position.set(p.x,p.y,p.z);
   if(Math.abs(i.moveX)+Math.abs(i.moveY)>.1)p.group.rotation.y=Math.atan2(i.moveX,i.moveY);
   if(i.dodge)p.invuln=.3;
   const t=enemies.find(e=>!e.dead);if(!t)return;
@@ -317,9 +419,28 @@ export function updatePlayer(p,dt,i,enemies,shots,fx){
     if(p.def.name==='Noturno'){const oldX=p.x,oldZ=p.z,side=t.x>=p.x?-1:1;p.x=clamp(t.x+side*1.15,-11,11);p.z=clamp(t.z+.35,-3,3);p.group.position.set(p.x,p.y,p.z);p.invuln=.38;fx(oldX,oldZ,'special');fx(p.x,p.z,'special');strike(p,t,42*p.def.power,'special');sound('special')}
     else special(p,t,enemies,shots,fx);
   }
-  if(i.special2&&p.energy>=50&&p.cool<=0){p.energy-=50;p.cool=1;special(p,t,enemies,shots,fx)}
+  if(i.special2&&p.energy>=50&&p.cool<=0){
+    if(p.def.name==='Homem de Ferro'){p.energy-=50;p.cool=1.2;toggleHulkbuster(p);fx(p.x,p.z,'ultimate');sound('special');}
+    else{p.energy-=50;p.cool=1;special(p,t,enemies,shots,fx)}
+  }
   if(i.ultimate&&p.energy>=100&&p.cool<=0){p.energy=0;p.cool=2;enemies.forEach(e=>{if(!e.dead){e.hp=Math.max(0,e.hp-150*p.def.power);e.stun=1.5;if(!e.hp)e.dead=true}});fx(p.x,p.z,'ultimate');sound('ultimate')}
   if(p.def.name==='Noturno'&&p.group.userData.tail){const time=performance.now()*.003;p.group.userData.tail.rotation.y=Math.sin(time)*.18;p.group.userData.tip.rotation.y=Math.sin(time)*.18}
+}
+
+
+export function toggleHulkbuster(f){
+  if(!f||!f.group.parent||f.def.name!=='Homem de Ferro')return false;
+  const parent=f.group.parent,position=f.group.position.clone(),rotation=f.group.rotation.clone();
+  f.def.form=f.def.form==='hulkbuster'?'mark42':'hulkbuster';
+  f.def.power=f.basePower*(f.def.form==='hulkbuster'?1.35:1);
+  parent.remove(f.group);
+  const next=new THREE.Group();
+  makeHero(next,f.def);
+  next.position.copy(position);next.rotation.copy(rotation);
+  if(f.def.form==='hulkbuster')next.scale.setScalar(1.22);
+  parent.add(next);f.group=next;loadSketchfabAsset(next,f.def);
+  f.formToast=f.def.form==='hulkbuster'?'PROTOCOLO HULKBUSTER ATIVADO':'ARMADURA MARK 42 RESTAURADA';
+  return true;
 }
 
 export function toggleSkin(f){
@@ -328,5 +449,5 @@ export function toggleSkin(f){
   parent.remove(f.group);f.def.skin=f.def.skin==='skrull'?'classic':'skrull';
   const next=new THREE.Group();
   if(f.def.name==='Noturno'&&f.def.skin==='classic')makeNightcrawler(next);else makeHero(next,f.def);
-  next.position.copy(position);next.rotation.copy(rotation);parent.add(next);f.group=next;
+  next.position.copy(position);next.rotation.copy(rotation);parent.add(next);f.group=next;loadSketchfabAsset(next,f.def);
 }
