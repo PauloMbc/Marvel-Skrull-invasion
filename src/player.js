@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkinnedModel } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
 import { clamp } from './utils.js';
 import { strike } from './combat.js';
 import { sound } from './audio.js';
@@ -12,43 +13,85 @@ toonRamp.needsUpdate=true;
 toonRamp.magFilter=THREE.NearestFilter;
 toonRamp.minFilter=THREE.NearestFilter;
 
-// Sketchfab GLB files are optional local assets. The built-in comic models remain
-// as a safe fallback until the user adds the authorized downloads in /assets/models.
+// One local GLB pipeline is shared by the character dossier and the live fighter.
 const sketchfabLoader = new GLTFLoader();
-function loadSketchfabAsset(root, def) {
+const modelRequests = new Map();
+
+function requestCharacterModel(file) {
+  let request = modelRequests.get(file);
+  if (!request) {
+    const url = new URL('../assets/models/' + file, import.meta.url).href;
+    request = new Promise((resolve, reject) => sketchfabLoader.load(url, resolve, undefined, reject))
+      .catch(error => { modelRequests.delete(file); throw error; });
+    modelRequests.set(file, request);
+  }
+  return request;
+}
+
+const animationPatterns = {
+  idle: /idle|stand|wait|breath/i,
+  walk: /walk|run|move/i,
+  attack: /attack|punch|melee|light/i,
+  heavyAttack: /heavy|smash|slam/i,
+  ranged: /shoot|fire|blast|repulsor/i,
+  dodge: /dodge|roll|evade/i,
+  block: /block|guard/i,
+  hit: /hit|hurt|damage/i,
+  special: /special|ultimate|skill/i
+};
+
+function playModelAnimation(root, state='idle', immediate=false) {
+  const actions = root.userData.animationActions;
+  if (!actions) return;
+  const next = actions[state] || actions.idle || actions.first;
+  if (!next || root.userData.activeAction === next) return;
+  const previous = root.userData.activeAction;
+  next.reset().fadeIn(immediate ? 0 : .14).play();
+  if (previous && previous !== next) previous.crossFadeTo(next, immediate ? 0 : .14, false);
+  root.userData.activeAction = next;
+}
+
+function loadSketchfabAsset(root, def, onStatus=null) {
   if (def.name !== 'Homem de Ferro') return;
   const file = def.form === 'hulkbuster' ? 'hulkbuster.glb' : 'iron-man.glb';
-  const url = new URL('../assets/models/' + file, import.meta.url).href;
   const token = (root.userData.modelLoadToken || 0) + 1;
   root.userData.modelLoadToken = token;
-  sketchfabLoader.load(url, gltf => {
+  if (onStatus) onStatus('loading', file);
+
+  requestCharacterModel(file).then(gltf => {
     if (root.userData.modelLoadToken !== token || !root.parent) return;
-    const model = gltf.scene;
+    const model = cloneSkinnedModel(gltf.scene);
     const bounds = new THREE.Box3().setFromObject(model);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
-    if (!size.y || !Number.isFinite(size.y)) return;
+    if (!size.y || !Number.isFinite(size.y)) throw new Error('Invalid character model bounds');
+
     const targetHeight = def.form === 'hulkbuster' ? 3.65 : 2.8;
     const scale = targetHeight / size.y;
-    root.scale.setScalar(1);
     model.scale.setScalar(scale);
     model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
     model.traverse(node => {
-      if (node.isMesh) {
-        node.castShadow = true;
-        node.receiveShadow = true;
-      }
+      if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
     });
+
     root.clear();
     root.add(model);
     if (gltf.animations && gltf.animations.length) {
       const mixer = new THREE.AnimationMixer(model);
-      const clip = gltf.animations.find(a => /idle|stand|wait/i.test(a.name)) || gltf.animations[0];
-      mixer.clipAction(clip).play();
+      const actions = {};
+      for (const [state, pattern] of Object.entries(animationPatterns)) {
+        const clip = gltf.animations.find(animation => pattern.test(animation.name));
+        if (clip) actions[state] = mixer.clipAction(clip);
+      }
+      actions.first = mixer.clipAction(gltf.animations[0]);
       root.userData.mixer = mixer;
+      root.userData.animationActions = actions;
+      root.userData.activeAction = null;
+      playModelAnimation(root, 'idle', true);
     }
-  }, undefined, () => {
-    // No local GLB yet: leave the procedural model visible.
+    if (onStatus) onStatus('loaded', file);
+  }).catch(() => {
+    if (root.userData.modelLoadToken === token && onStatus) onStatus('fallback', file);
   });
 }
 const MAT = (color, metalness=0.08, roughness=0.62, emissive=0) =>
@@ -379,12 +422,12 @@ function makeHero(g,d){
   // Glowing eyes on cosmic / alien fighters.
   if(skrull){for(let s of [-1,1])ell(g,glow,s*.12,2.13,.32,.07,.035,.025)}
 }
-export function fighter(scene,d,x,player=true){
+export function fighter(scene,d,x,player=true,onModelStatus=null){
   const def={...d};
   if(def.name==='Homem de Ferro')def.form='mark42';
   const g=new THREE.Group();if(def.name==='Noturno'&&!def.skin)makeNightcrawler(g);else makeHero(g,def);
-  g.position.x=x;scene.add(g);loadSketchfabAsset(g,def);
-  return{group:g,def,x,z:0,y:0,hp:def.hp,maxHp:def.hp,energy:0,dead:false,stun:0,cool:0,invuln:0,blocking:false,knock:0,combo:0,player,abilityCooldown:0,basePower:def.power};
+  g.position.x=x;scene.add(g);loadSketchfabAsset(g,def,onModelStatus);
+  return{group:g,def,x,z:0,y:0,hp:def.hp,maxHp:def.hp,energy:0,dead:false,stun:0,cool:0,invuln:0,blocking:false,knock:0,combo:0,player,abilityCooldown:0,basePower:def.power,modelStatus:onModelStatus};
 }
 function special(p,t,enemies,shots,fx){
   const n=p.def.name, pow=p.def.power;
@@ -407,8 +450,10 @@ function special(p,t,enemies,shots,fx){
 export function updatePlayer(p,dt,i,enemies,shots,fx){
   if(p.dead)return;
   p.stun=Math.max(0,p.stun-dt);p.cool=Math.max(0,p.cool-dt);p.invuln=Math.max(0,p.invuln-dt);p.blocking=i.block;p.y=Math.sin(performance.now()*.004+(p.player?0:1.7))*.025;
-  if(p.stun>0){p.x+=p.knock*dt*2;return}
   if(p.group.userData.mixer)p.group.userData.mixer.update(dt);
+  const animationState=p.stun>0?'hit':i.block?'block':i.dodge?'dodge':i.heavy?'heavyAttack':i.light?'attack':i.ranged?'ranged':(i.special1||i.special2||i.ultimate)?'special':Math.abs(i.moveX)+Math.abs(i.moveY)>.1?'walk':'idle';
+  playModelAnimation(p.group,animationState);
+  if(p.stun>0){p.x+=p.knock*dt*2;return}
   const speed=(i.dodge?9:5)*(p.def.form==='hulkbuster'?.78:1);p.x=clamp(p.x+i.moveX*speed*dt,-11,11);p.z=clamp(p.z+i.moveY*speed*dt,-3,3);p.group.position.set(p.x,p.y,p.z);
   if(Math.abs(i.moveX)+Math.abs(i.moveY)>.1)p.group.rotation.y=Math.atan2(i.moveX,i.moveY);
   if(i.dodge)p.invuln=.3;
@@ -430,14 +475,17 @@ export function updatePlayer(p,dt,i,enemies,shots,fx){
 export function toggleHulkbuster(f){
   if(!f||!f.group.parent||f.def.name!=='Homem de Ferro')return false;
   const parent=f.group.parent,position=f.group.position.clone(),rotation=f.group.rotation.clone();
-  f.def.form=f.def.form==='hulkbuster'?'mark42':'hulkbuster';
+  const wasHulkbuster=f.def.form==='hulkbuster';
+  const previousScale=f.group.scale.x||1;
+  const baseScale=wasHulkbuster?previousScale/1.22:previousScale;
+  f.def.form=wasHulkbuster?'mark42':'hulkbuster';
   f.def.power=f.basePower*(f.def.form==='hulkbuster'?1.35:1);
   parent.remove(f.group);
   const next=new THREE.Group();
   makeHero(next,f.def);
   next.position.copy(position);next.rotation.copy(rotation);
-  if(f.def.form==='hulkbuster')next.scale.setScalar(1.22);
-  parent.add(next);f.group=next;loadSketchfabAsset(next,f.def);
+  next.scale.setScalar(baseScale*(f.def.form==='hulkbuster'?1.22:1));
+  parent.add(next);f.group=next;loadSketchfabAsset(next,f.def,f.modelStatus);
   f.formToast=f.def.form==='hulkbuster'?'PROTOCOLO HULKBUSTER ATIVADO':'ARMADURA MARK 42 RESTAURADA';
   return true;
 }
@@ -445,8 +493,12 @@ export function toggleHulkbuster(f){
 export function toggleSkin(f){
   if(!f||!f.group.parent)return;
   const parent=f.group.parent,position=f.group.position.clone(),rotation=f.group.rotation.clone();
+  const previousScale=f.group.scale.x||1;
+  const baseScale=f.def.name==='Homem de Ferro'&&f.def.form==='hulkbuster'?previousScale/1.22:previousScale;
   parent.remove(f.group);f.def.skin=f.def.skin==='skrull'?'classic':'skrull';
   const next=new THREE.Group();
   if(f.def.name==='Noturno'&&f.def.skin==='classic')makeNightcrawler(next);else makeHero(next,f.def);
-  next.position.copy(position);next.rotation.copy(rotation);if(f.def.name==='Homem de Ferro'&&f.def.form==='hulkbuster')next.scale.setScalar(1.22);parent.add(next);f.group=next;loadSketchfabAsset(next,f.def);
+  next.position.copy(position);next.rotation.copy(rotation);
+  next.scale.setScalar(baseScale*(f.def.name==='Homem de Ferro'&&f.def.form==='hulkbuster'?1.22:1));
+  parent.add(next);f.group=next;loadSketchfabAsset(next,f.def,f.modelStatus);
 }
