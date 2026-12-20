@@ -72,3 +72,10 @@
 
 .hero-showcase{background:linear-gradient(145deg,color-mix(in srgb,var(--hero-accent,#8e65d8) 24%,rgba(20,15,34,.8)),rgba(12,17,32,.88) 65%),radial-gradient(ellipse at 60% 35%,var(--hero-accent,#8e65d8),transparent 65%);}
 .hero-burst{background:repeating-conic-gradient(from 4deg,color-mix(in srgb,var(--hero-accent,#8e65d8) 45%,transparent) 0 8deg,rgba(245,191,112,.07) 8deg 16deg);}
+
+/* Sketchfab model viewer in Iron Man's character dossier. */
+.hero-art-frame{pointer-events:auto}
+.sketchfab-viewer{position:absolute;z-index:2;inset:36px 0 0;width:100%;height:calc(100% - 36px);border:0;background:transparent;pointer-events:auto}
+.sketchfab-switch{position:absolute;z-index:5;top:43px;right:13px;padding:7px 10px;border:1px solid rgba(255,220,150,.65);background:rgba(9,13,25,.88);color:#ffe2a2;font:900 10px 'Barlow Condensed';letter-spacing:1.2px;cursor:pointer;pointer-events:auto;box-shadow:0 4px 14px #0008}
+.sketchfab-switch:hover{background:#78334b;color:#fff}
+@media(max-width:600px){.sketchfab-viewer{inset:34px 0 0;height:calc(100% - 34px)}.sketchfab-switch{top:39px;right:9px;padding:6px 8px;font-size:9px}}
