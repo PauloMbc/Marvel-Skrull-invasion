@@ -66,7 +66,7 @@ function loadSketchfabAsset(root, def, onStatus=null) {
     const center = bounds.getCenter(new THREE.Vector3());
     if (!size.y || !Number.isFinite(size.y)) throw new Error('Invalid character model bounds');
 
-    const targetHeight = def.form === 'hulkbuster' ? 3.65 : 2.8;
+    const targetHeight = def.form === 'hulkbuster' ? 3 : 2.8;
     const scale = targetHeight / size.y;
     model.scale.setScalar(scale);
     model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
