@@ -79,3 +79,7 @@
 .sketchfab-switch{position:absolute;z-index:5;top:43px;right:13px;padding:7px 10px;border:1px solid rgba(255,220,150,.65);background:rgba(9,13,25,.88);color:#ffe2a2;font:900 10px 'Barlow Condensed';letter-spacing:1.2px;cursor:pointer;pointer-events:auto;box-shadow:0 4px 14px #0008}
 .sketchfab-switch:hover{background:#78334b;color:#fff}
 @media(max-width:600px){.sketchfab-viewer{inset:34px 0 0;height:calc(100% - 34px)}.sketchfab-switch{top:39px;right:9px;padding:6px 8px;font-size:9px}}
+
+.sketchfab-credit{position:absolute;z-index:5;left:13px;bottom:12px;color:rgba(255,231,190,.82);font:700 9px 'Barlow Condensed';letter-spacing:1.5px;text-decoration:none;text-shadow:0 2px 5px #000;pointer-events:auto}
+.sketchfab-credit:hover{color:#fff;text-decoration:underline}
+@media(max-width:600px){.sketchfab-credit{left:9px;bottom:8px;font-size:8px}}
