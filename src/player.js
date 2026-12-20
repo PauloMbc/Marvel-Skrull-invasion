@@ -30,6 +30,7 @@ function loadSketchfabAsset(root, def) {
     if (!size.y || !Number.isFinite(size.y)) return;
     const targetHeight = def.form === 'hulkbuster' ? 3.65 : 2.8;
     const scale = targetHeight / size.y;
+    root.scale.setScalar(1);
     model.scale.setScalar(scale);
     model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
     model.traverse(node => {
@@ -449,5 +450,5 @@ export function toggleSkin(f){
   parent.remove(f.group);f.def.skin=f.def.skin==='skrull'?'classic':'skrull';
   const next=new THREE.Group();
   if(f.def.name==='Noturno'&&f.def.skin==='classic')makeNightcrawler(next);else makeHero(next,f.def);
-  next.position.copy(position);next.rotation.copy(rotation);parent.add(next);f.group=next;loadSketchfabAsset(next,f.def);
+  next.position.copy(position);next.rotation.copy(rotation);if(f.def.name==='Homem de Ferro'&&f.def.form==='hulkbuster')next.scale.setScalar(1.22);parent.add(next);f.group=next;loadSketchfabAsset(next,f.def);
 }
