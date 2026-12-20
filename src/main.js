@@ -23,11 +23,12 @@ function renderSelection(){
   preview.group.visible=false;
   const viewer=document.createElement('iframe');viewer.className='sketchfab-viewer';viewer.title='Modelo 3D do Homem de Ferro no Sketchfab';
   viewer.allow='autoplay; fullscreen; xr-spatial-tracking';viewer.setAttribute('allowfullscreen','');viewer.loading='lazy';viewer.referrerPolicy='strict-origin-when-cross-origin';
-  const makeViewerUrl=model=> 'https://sketchfab.com/models/'+model.uid+'/embed?autostart=1&ui_infos=0&ui_controls=1&ui_watermark=0&transparent=1';
+  const makeViewerUrl=model=> 'https://sketchfab.com/models/'+model.uid+'/embed?autostart=1&ui_infos=0&ui_controls=1&transparent=1';
   let showingHulkbuster=false;viewer.src=makeViewerUrl(SKETCHFAB_MODELS.ironMan);
   const switcher=document.createElement('button');switcher.type='button';switcher.className='sketchfab-switch';switcher.textContent='VER HULKBUSTER ↗';
-  switcher.onclick=()=>{showingHulkbuster=!showingHulkbuster;const model=showingHulkbuster?SKETCHFAB_MODELS.hulkbuster:SKETCHFAB_MODELS.ironMan;viewer.src=makeViewerUrl(model);viewer.title='Modelo 3D: '+model.title;switcher.textContent=showingHulkbuster?'VER HOMEM DE FERRO ↗':'VER HULKBUSTER ↗';};
-  art.append(viewer,switcher);
+  const credit=document.createElement('a');credit.className='sketchfab-credit';credit.href=SKETCHFAB_MODELS.ironMan.url;credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent='FONTE: SKETCHFAB ↗';
+  switcher.onclick=()=>{showingHulkbuster=!showingHulkbuster;const model=showingHulkbuster?SKETCHFAB_MODELS.hulkbuster:SKETCHFAB_MODELS.ironMan;viewer.src=makeViewerUrl(model);viewer.title='Modelo 3D: '+model.title;credit.href=model.url;credit.textContent='FONTE: SKETCHFAB ↗';switcher.textContent=showingHulkbuster?'VER HOMEM DE FERRO ↗':'VER HULKBUSTER ↗';};
+  art.append(viewer,switcher,credit);
  }
  $('character-select').value=String(selectedIndex);
  $('hero-name').textContent=def.name.toUpperCase();$('hero-team').textContent=def.team.toUpperCase();$('hero-showcase').style.setProperty('--hero-accent','#'+def.color.toString(16).padStart(6,'0'));
